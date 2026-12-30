@@ -4,3 +4,4 @@ pyfiglet
 python-dotenv
 factorio-rcon-py
 rich
+aiohttp-socks  # proxy
