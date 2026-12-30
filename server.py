@@ -6,7 +6,20 @@ from aiogram.enums import ParseMode
 
 from os import getenv as getenvy
 from dotenv import load_dotenv as load_dotenvy
-from sqlalchemy.orm import Session
+
+import logging
+from rich.logging import RichHandler
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(message)s",
+    datefmt="[%X]",
+    handlers=[
+        RichHandler(
+            rich_tracebacks=True,
+            markup=False,
+        )
+    ],
+)
 
 load_dotenvy(".envy")
 

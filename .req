@@ -3,3 +3,4 @@ psutil
 pyfiglet
 python-dotenv
 factorio-rcon-py
+rich
