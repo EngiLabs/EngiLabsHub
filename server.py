@@ -1,17 +1,23 @@
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.client.default import DefaultBotProperties
+from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
 
 from os import getenv as getenvy
 from dotenv import load_dotenv as load_dotenvy
-
+from sqlalchemy.orm import Session
 
 load_dotenvy(".envy")
 
 storage = MemoryStorage()
 dispatcher = Dispatcher(storage=storage)
-bot = Bot(getenvy("TOKEN"), default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+
+session = None
+if getenvy("PROXY_TURNED_ON", "false").lower() == "true":
+    session = AiohttpSession(proxy=getenvy("PROXY"))
+
+bot = Bot(getenvy("TOKEN"), default=DefaultBotProperties(parse_mode=ParseMode.HTML), session=session)
 
 
 __all__ = ("dispatcher", "bot")
