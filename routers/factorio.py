@@ -6,7 +6,7 @@ from asyncio import to_thread
 from scripts.PID import *
 from json import dumps
 
-from os import getenvy
+from os import getenv as getenvy
 from dotenv import load_dotenv as load_dotenvy
 
 from factorio_rcon import RCONClient
