@@ -1,4 +1,4 @@
-from asyncio import get_event_loop
+from asyncio import run
 
 from server import *
 from routers import *
@@ -6,12 +6,12 @@ from routers import *
 
 async def main():
     dispatcher.include_routers(
-        base_r
+        base_r,
+        factorio_r
     )
 
     await dispatcher.start_polling(bot)
 
 
 if __name__ == '__main__':
-    loop = get_event_loop()
-    loop.run_until_complete(main())
+    run(main())
