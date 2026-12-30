@@ -1,5 +1,4 @@
 from aiogram import Router
-from aiogram import F as mF
 from aiogram.types import Message
 from aiogram.filters.command import Command
 
@@ -12,8 +11,14 @@ from dotenv import load_dotenv as load_dotenvy
 from factorio_rcon import RCONClient
 
 
-load_dotenvy(".envy")
+import logging
+from scripts.logs import log_wrap
+logger = logging.getLogger(__name__)
+log = log_wrap(logger, outer_level="factorio", outer_level_color="yellow")
+
 rtr = Router(name="factorio")
+
+load_dotenvy(".envy")
 factorio_rcon = RCONClient(
     getenvy("FACTORIO_RCON_URL"),
     int(getenvy("FACTORIO_RCON_PORT")),
@@ -22,6 +27,7 @@ factorio_rcon = RCONClient(
 
 
 @rtr.message(Command("factorio"))
+@log("status", "white")
 async def status(message: Message):
     await message.answer("status on the factorio server:")
 
@@ -43,5 +49,6 @@ async def status(message: Message):
 
 
 @rtr.message(Command("factorio_online"))
+@log("online", "green")
 async def online(message: Message):
     await message.answer(f"online on the factorio server: {factorio_rcon.send_command("/players online")}")
