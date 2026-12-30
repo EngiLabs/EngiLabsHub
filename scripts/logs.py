@@ -38,11 +38,11 @@ def log_wrap(
     def outer_wrap(label: str, color: str ) -> Callable[[Handler], Handler]:
         label = escape(str(label)).upper()
         if outer_level is None:
-            label_constructor = f"[[[{color}]{label}[/]]]"
-            error_constructor = f"[[[bold red]{label}[/]]]"
+            label_constructor = f"[[{color}]{label}[/]]"
+            error_constructor = f"[[bold red]{label}[/]]"
         else:
-            label_constructor = f"[[[bright_{outer_level_color}]{outer_level}[/]:[{color}]{label}[/]]]"
-            error_constructor = f"[[[bright_{outer_level_color}]{outer_level}[/]:[bold red]{label}[/]]]"
+            label_constructor = f"[[bright_{outer_level_color}]{outer_level}[/]:[{color}]{label}[/]]"
+            error_constructor = f"[[bright_{outer_level_color}]{outer_level}[/]:[bold red]{label}[/]]"
 
         def decorator(func: Callable[..., Awaitable[Any]]) -> Handler:
 
