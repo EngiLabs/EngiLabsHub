@@ -1,4 +1,5 @@
 from aiogram import Router
+from aiogram import F
 from aiogram.types import Message, CallbackQuery
 from aiogram.filters.command import Command
 from aiogram.fsm.context import FSMContext
@@ -83,7 +84,7 @@ async def turn_off(message: Message, state: FSMContext):
     await message.answer("you are going to turn off the factorio server\nwould you like to proceed?", reply_markup=TURNOFF_k)
 
 
-@rtr.callback_query(TURNOFF.PROCEED, "TURNOFF:okay_go")
+@rtr.callback_query(TURNOFF.PROCEED, F.data == "TURNOFF:okay_go")
 @log("turn_off_proceed", "dim green")
 async def turn_off_proceed(callback: CallbackQuery, state: FSMContext):
     result = await to_thread(_send_rcon, "/quit")
@@ -95,7 +96,7 @@ async def turn_off_proceed(callback: CallbackQuery, state: FSMContext):
     await state.clear()
 
 
-@rtr.callback_query(TURNOFF.PROCEED, "TURNOFF:nevermind")
+@rtr.callback_query(TURNOFF.PROCEED, F.data == "TURNOFF:nevermind")
 @log("turn_off_cancel", "dim yellow")
 async def turn_off_cancel(callback: CallbackQuery, state: FSMContext):
     await callback.message.answer("leaving it for now...")
