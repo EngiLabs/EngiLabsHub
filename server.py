@@ -4,6 +4,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
 from aiogram.types import BotCommand, BotCommandScopeDefault
+from aiogram.exceptions import TelegramRetryAfter
 
 from os import getenv as getenvy
 from dotenv import load_dotenv as load_dotenvy
@@ -36,16 +37,19 @@ bot = Bot(getenvy("TOKEN"), default=DefaultBotProperties(parse_mode=ParseMode.HT
 
 
 async def set_commands(bot: Bot):
-    await bot.set_my_commands(
-        commands=[
-            BotCommand(command="start", description="server connection check"),
-            BotCommand(command="stats", description="server current load and stats"),
-            BotCommand(command="factorio", description="factorio: connection check"),
-            BotCommand(command="factorio_online", description="factorio: current online"),
-            BotCommand(command="factorio_turn_off", description="factorio: current online")
-        ],
-        scope=BotCommandScopeDefault()
-    )
+    try:
+        await bot.set_my_commands(
+            commands=[
+                BotCommand(command="start", description="server connection check"),
+                BotCommand(command="stats", description="server current load and stats"),
+                BotCommand(command="factorio", description="factorio: connection check"),
+                BotCommand(command="factorio_online", description="factorio: current online"),
+                BotCommand(command="factorio_turn_off", description="factorio: current online")
+            ],
+            scope=BotCommandScopeDefault()
+        )
+    except TelegramRetryAfter:
+        pass
 
 
 __all__ = ("dispatcher", "bot", "set_commands")
