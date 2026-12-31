@@ -44,7 +44,9 @@ async def set_commands(bot: Bot):
                 BotCommand(command="stats", description="server current load and stats"),
                 BotCommand(command="factorio", description="factorio: connection check"),
                 BotCommand(command="factorio_online", description="factorio: current online"),
-                BotCommand(command="factorio_turn_off", description="factorio: current online")
+                BotCommand(command="factorio_turn_off", description="factorio: shutdown the server"),
+                BotCommand(command="factorio_startup", description="factorio: launch the server"),
+                BotCommand(command="factorio_cli", description="factorio: CLI")
             ],
             scope=BotCommandScopeDefault()
         )
