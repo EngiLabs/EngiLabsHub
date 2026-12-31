@@ -39,6 +39,7 @@ async def set_commands(bot: Bot):
     await bot.set_my_commands(
         commands=[
             BotCommand(command="start", description="server connection check"),
+            BotCommand(command="stats", description="server current load and stats"),
             BotCommand(command="factorio", description="factorio: connection check"),
             BotCommand(command="factorio_online", description="factorio: current online"),
             BotCommand(command="factorio_turn_off", description="factorio: current online")
