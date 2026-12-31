@@ -50,7 +50,7 @@ async def status(message: Message):
                     stats,
                     indent=4,
                     ensure_ascii=True,
-                    separators=(',\n', ': ')
+                    separators=(', ', ': ')
                 )}\n"
 
         await message.answer(message_constructor)

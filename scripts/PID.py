@@ -28,9 +28,7 @@ def get_process_stats(pid: int) -> dict[str, Any] | None:
             mem = proc.memory_info()
             io = proc.io_counters()
             return {
-                "name": proc.name(),
                 "status": proc.status(),
-                "user": proc.username(),
                 "started_at": datetime.fromtimestamp(proc.create_time()).isoformat(
                     timespec="seconds"
                 ),
