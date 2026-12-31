@@ -27,7 +27,7 @@ async def stats(message: Message):
     python_processes = list()
     factorio_processes = list()
     for running_process in process_iter():
-        if running_process.name() in ("python", "python3", "python.exe") and len(running_process.cmdline()) > 0:
+        if running_process.name() in ("python", "python3", "𝜋thon") and len(running_process.cmdline()) > 0:
             python_processes.append(running_process)
         if running_process.name() == "factorio" and len(running_process.cmdline()) > 0:
             factorio_processes.append(running_process)
