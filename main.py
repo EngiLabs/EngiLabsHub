@@ -9,7 +9,7 @@ async def main():
         base_r,
         factorio_r
     )
-
+    dispatcher.startup.register(set_commands)
     await dispatcher.start_polling(bot)
 
 

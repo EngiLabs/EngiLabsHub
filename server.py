@@ -3,6 +3,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
+from aiogram.types import BotCommand, BotCommandScopeDefault
 
 from os import getenv as getenvy
 from dotenv import load_dotenv as load_dotenvy
@@ -34,4 +35,16 @@ if getenvy("PROXY_TURNED_ON", "false").lower() == "true":
 bot = Bot(getenvy("TOKEN"), default=DefaultBotProperties(parse_mode=ParseMode.HTML), session=session)
 
 
-__all__ = ("dispatcher", "bot")
+async def set_commands(bot: Bot):
+    await bot.set_my_commands(
+        commands=[
+            BotCommand(command="start", description="server connection check"),
+            BotCommand(command="factorio", description="factorio: connection check"),
+            BotCommand(command="factorio_online", description="factorio: current online"),
+            BotCommand(command="factorio_turn_off", description="factorio: current online")
+        ],
+        scope=BotCommandScopeDefault()
+    )
+
+
+__all__ = ("dispatcher", "bot", "set_commands")
