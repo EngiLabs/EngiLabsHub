@@ -1,6 +1,7 @@
 from aiogram import Router
-from aiogram.types import Message
+from aiogram.types import Message, CallbackQuery
 from aiogram.filters.command import Command
+from aiogram.fsm.context import FSMContext
 from asyncio import to_thread
 
 from scripts.PID import *
@@ -12,6 +13,10 @@ from dotenv import load_dotenv as load_dotenvy
 from factorio_rcon import RCONClient
 
 
+from .states import TURNOFF
+from .keyboards import TURNOFF_k
+
+
 import logging
 from scripts.logs import log_wrap
 logger = logging.getLogger(__name__)
@@ -20,7 +25,7 @@ log = log_wrap(logger, outer_level="factorio", outer_level_color="yellow")
 rtr = Router(name="factorio")
 
 load_dotenvy(".envy")
-RCON_HOST = getenvy("FACTORIO_RCON_URL")
+RCON_HOST = getenvy("FACTORIO_RCON_CLIENT")
 RCON_PORT = int(getenvy("FACTORIO_RCON_PORT"))
 RCON_PASSWORD = getenvy("FACTORIO_RCON_PASSWORD")
 
@@ -31,6 +36,7 @@ def _send_rcon(cmd: str) -> str | None:
     except (ConnectionRefusedError, TimeoutError, OSError) as e:
         logger.warning("Factorio RCON unavailable: %s", e)
         return None
+
 
 
 @rtr.message(Command("factorio"))
@@ -58,6 +64,7 @@ async def status(message: Message):
         await message.answer("factorio server is not online")
 
 
+
 @rtr.message(Command("factorio_online"))
 @log("online", "green")
 async def online(message: Message):
@@ -66,3 +73,31 @@ async def online(message: Message):
         await message.answer(f"online on the factorio server: {result}")
     else:
         await message.answer("factorio server is not online")
+
+
+
+@rtr.message(Command("factorio_turn_off"))
+@log("turn_off_request", "dim red")
+async def turn_off(message: Message, state: FSMContext):
+    await state.set_state(TURNOFF.PROCEED)
+    await message.answer("you are going to turn off the factorio server\nwould you like to proceed?", reply_markup=TURNOFF_k)
+
+
+@rtr.callback_query("TURNOFF:okay_go")
+@log("turn_off_proceed", "dim green")
+async def turn_off_proceed(callback: CallbackQuery, state: FSMContext):
+    result = await to_thread(_send_rcon, "/quit")
+    if result is None:
+        await callback.message.answer("factorio server is not online")
+    else:
+        await callback.message.answer("factorio server is gonna be offline soon")
+    await callback.answer()
+    await state.clear()
+
+
+@rtr.callback_query("TURNOFF:nevermind")
+@log("turn_off_cancel", "dim yellow")
+async def turn_off_cancel(callback: CallbackQuery, state: FSMContext):
+    await callback.message.answer("leaving it for now...")
+    await callback.answer()
+    await state.clear()
