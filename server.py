@@ -20,6 +20,7 @@ logging.basicConfig(
         )
     ],
 )
+logging.getLogger("aiogram.event").setLevel(logging.WARNING)
 
 load_dotenvy(".envy")
 
