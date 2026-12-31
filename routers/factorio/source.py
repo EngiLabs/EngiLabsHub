@@ -33,8 +33,9 @@ RCON_PASSWORD = getenvy("FACTORIO_RCON_PASSWORD")
 def _send_rcon(cmd: str) -> str | None:
     try:
         with RCONClient(RCON_HOST, RCON_PORT, RCON_PASSWORD) as client:
-            return client.send_command(cmd)
-    except (ConnectionRefusedError, TimeoutError, OSError) as e:
+            result = client.send_command(cmd)
+            return "" if result is None else result
+    except (RCONConnectError, ConnectionRefusedError, TimeoutError, OSError) as e:
         logger.warning("Factorio RCON unavailable: %s", e)
         return None
 
