@@ -51,14 +51,14 @@ def log_wrap(
                 user_id = _extract_user_id(args, kwargs)
                 logger.info(
                     f"{label_constructor} | [cyan]UID:{user_id}[/]",
-                    extra={"markup": True}
+                    extra={"markup": True, "highlighter": None}
                 )
                 try:
                     return await func(*args, **kwargs)
                 except Exception as e:
                     logger.exception(
                         f"{error_constructor} | [cyan]UID:{user_id}[/] | [dim]{escape(repr(e.args))}[/]",
-                        extra={"markup": True}
+                        extra={"markup": True, "highlighter": None}
                     )
                     raise
 

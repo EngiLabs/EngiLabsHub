@@ -40,7 +40,7 @@ async def stats(message: Message):
         {
             "cpu": CPU(),
             "cpu_cores": CPU(percpu=True),
-            "thermal": ((f"{chip}: {entry.current:.1f}°C (high={entry.high}, crit={entry.critical})" for entry in entries) for chip, entries in sensors_temperatures().items()),
+            "thermal": [[f"{chip}: {entry.current:.1f}°C (high={entry.high}, crit={entry.critical})" for entry in entries] for chip, entries in sensors_temperatures().items()],
             "ram_p": r.percent,
             "ram_v": (r.total - r.available) / 1073741824
         } | ({
