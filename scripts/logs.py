@@ -38,11 +38,11 @@ def log_wrap(
     def outer_wrap(label: str, color: str ) -> Callable[[Handler], Handler]:
         label = escape(str(label)).upper()
         if outer_level is None:
-            label_constructor = f"[[{color}]{label}[/]]"
-            error_constructor = f"[[bold red]{label}[/]]"
+            label_constructor = f"[ [{color}]{label}[/] ]"
+            error_constructor = f"[ [bold red]{label}[/] ]"
         else:
-            label_constructor = f"[[bright_{outer_level_color}]{outer_level}[/]:[{color}]{label}[/]]"
-            error_constructor = f"[[bright_{outer_level_color}]{outer_level}[/]:[bold red]{label}[/]]"
+            label_constructor = f"[ [bright_{outer_level_color}]{outer_level}[/]:[{color}]{label}[/] ]"
+            error_constructor = f"[ [bright_{outer_level_color}]{outer_level}[/]:[bold red]{label}[/] ]"
 
         def decorator(func: Callable[..., Awaitable[Any]]) -> Handler:
 
@@ -50,14 +50,14 @@ def log_wrap(
             async def inner_wrap(*args: Any, **kwargs: Any) -> Any:
                 user_id = _extract_user_id(args, kwargs)
                 logger.info(
-                    f"{label_constructor} | [cyan]{user_id}[/]",
+                    f"{label_constructor} | [cyan]UID:{user_id}[/]",
                     extra={"markup": True}
                 )
                 try:
                     return await func(*args, **kwargs)
                 except Exception as e:
                     logger.exception(
-                        f"{error_constructor} | [cyan]{user_id}[/] | [dim]{escape(repr(e.args))}[/]",
+                        f"{error_constructor} | [cyan]UID:{user_id}[/] | [dim]{escape(repr(e.args))}[/]",
                         extra={"markup": True}
                     )
                     raise
