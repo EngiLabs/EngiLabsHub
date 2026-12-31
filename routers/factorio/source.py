@@ -89,9 +89,9 @@ async def turn_off(message: Message, state: FSMContext):
 async def turn_off_proceed(callback: CallbackQuery, state: FSMContext):
     result = await to_thread(_send_rcon, "/quit")
     if result is None:
-        await callback.message.answer("factorio server is not online")
+        await callback.message.edit_text(callback.message.text + "\n> TURNOFF:okay_go\n\nfactorio server is not online")
     else:
-        await callback.message.answer("factorio server is gonna be offline soon")
+        await callback.message.edit_text(callback.message.text + "\n> TURNOFF:okay_go\n\nfactorio server is gonna be offline soon")
     await callback.answer()
     await state.clear()
 
@@ -99,6 +99,6 @@ async def turn_off_proceed(callback: CallbackQuery, state: FSMContext):
 @rtr.callback_query(TURNOFF.PROCEED, F.data == "TURNOFF:nevermind")
 @log("turn_off_cancel", "dim yellow")
 async def turn_off_cancel(callback: CallbackQuery, state: FSMContext):
-    await callback.message.answer("leaving it for now...")
+    await callback.message.edit_text(callback.message.text + "\n> TURNOFF:nevermind\n\nleaving it for now...")
     await callback.answer()
     await state.clear()
