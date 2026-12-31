@@ -9,12 +9,13 @@ from scripts.PID import *
 from json import dumps
 
 from os import getenv as getenvy
+from subprocess import run as subprocess_run
 from dotenv import load_dotenv as load_dotenvy
 
 from factorio_rcon import RCONClient, RCONConnectError
 
 
-from .states import TURNOFF
+from .states import TURNOFF, CLI
 from .keyboards import TURNOFF_k
 
 
@@ -103,3 +104,43 @@ async def turn_off_cancel(callback: CallbackQuery, state: FSMContext):
     await callback.message.edit_text(callback.message.text + "\n> TURNOFF:nevermind\n\nleaving it for now...")
     await callback.answer()
     await state.clear()
+
+
+
+@rtr.message(Command("factorio_startup"))
+@log("startup", "bright yellow")
+async def startup(message: Message):
+    factorio_pids = find_process("factorio")
+    if len(factorio_pids) > 0:
+        await message.answer("factorio server is already online")
+    else:
+        await message.answer("factorio server is preparing...")
+        result = subprocess_run(["systemctl", "--user", "start", "factorio"], check=True)
+        await message.answer(f"systemctl command executed with exit code {result.returncode}")
+
+
+
+async def _do_cli_send(message: Message, state: FSMContext, parsed_message: list[str]) -> None:
+    await state.clear()
+    result = await to_thread(_send_rcon, " ".join(parsed_message[1:]))
+    if result is None:
+        await message.answer("factorio server is not online")
+    else:
+        await message.answer(f"a command has been executed and returned the following data: {result}")
+
+
+@rtr.message(Command("factorio_cli"))
+@log("cli", "dim yellow")
+async def cli(message: Message, state: FSMContext):
+    parsed_message = message.text.split()
+    if len(parsed_message) < 2:
+        await state.set_state(CLI.AWAITING)
+        await message.answer("type the command below")
+    else:
+        await _do_cli_send(message, state, parsed_message)
+
+
+@rtr.message(F.text, CLI.AWAITING)
+@log("cli_input", "dim yellow")
+async def cli_input(message: Message, state: FSMContext):
+    await _do_cli_send(message, state, message.text.split())
